@@ -114,11 +114,16 @@ savings_tracker/
 │       └── test/java/com/savings/tracker/
 │           ├── service/
 │           │   ├── EntryServiceTest.java          CRUD, filters, summary, validation
-│           │   └── ImportExportServiceTest.java   cashflow/entries import & export
-│           └── web/ApiExceptionHandlerTest.java   400/404 error mapping
+│           │   ├── ImportExportServiceTest.java   cashflow/entries import & export
+│           │   └── SyncServiceTest.java           LWW merge, tombstones, overwrite
+│           └── web/
+│               ├── ApiExceptionHandlerTest.java   400/404 error mapping
+│               └── SyncControllerTest.java        sync token check
 └── frontend/
     ├── index.html, vite.config.ts, tsconfig.json, package.json
-    ├── tests/offlineBackend.test.ts   Node test suite for the Android on-device backend
+    ├── tests/                        Node test suites (no network, mocked bridge)
+    │   ├── offlineBackend.test.ts    Android on-device backend
+    │   └── sync.test.ts              Sync client + settings
     └── src/
         ├── App.tsx            Root component: state, theme, language, layout
         ├── api.ts             Typed REST client (routes to offlineBackend in the APK)
@@ -167,6 +172,12 @@ The script checks that the required tools exist, refuses to start if port 8080 (
 mode) is in use, installs frontend dependencies on first run, and in dev mode stops both child
 processes when either exits. In `-Prod` mode it packages the jar if it is missing (or always with
 `-Rebuild`) and then runs it in the foreground.
+
+### Prebuilt releases
+
+The APK and the production jar are also published on
+[GitHub Releases](https://github.com/MREnriza/savingstracker/releases):
+v1.0.0 ships `SavingsTracker-1.0.0.apk` and `savings-tracker-backend-1.0.0.jar`.
 
 ### Manual commands
 
@@ -371,8 +382,8 @@ The dataset is normally small, but the hot paths are written so they stay fast a
   and `(type, entry_date, created_at, id)` cover the ordering and the optional type filter.
 - **Summary totals** are computed by one grouped SQL query returning at most five rows (one per
   type/category), rather than hydrating every entity.
-- **Deletes** load the entity once and delete it directly (one lookup instead of an existence
-  check plus a second lookup).
+- **Deletes** load the entity once and flag it as a sync tombstone instead of removing it, so the
+  deletion can propagate to the other device on the next sync.
 - **Exchange rates** use double-checked locking: lookups hit a volatile cache without taking a
   lock, and only an expired cache enters the synchronized network refresh.
 - **Cashflow export** buckets entries in a single pass into a `TreeMap` keyed by month, keeping
@@ -480,7 +491,7 @@ return `404` without a server error log.
 | `GET` | `/api/entries?type=&from=&to=&limit=` | List entries newest first. `type` = `INCOME`/`EXPENSE`, `from`/`to` ISO dates, `limit` 1–1000 (default 100) |
 | `POST` | `/api/entries` | Create an entry; returns `201` with the stored entry |
 | `PUT` | `/api/entries/{id}` | Replace an entry |
-| `DELETE` | `/api/entries/{id}` | Delete an entry; returns `204` |
+| `DELETE` | `/api/entries/{id}` | Delete an entry (kept as a hidden sync tombstone); returns `204` |
 | `GET` | `/api/summary` | Income, expenses, net and expenses per category (EUR) |
 | `GET` | `/api/rates` | `{"base":"EUR","rates":{"EUR":1,"USD":1.08,...}}` |
 | `POST` | `/api/import?layout=auto\|cashflow\|entries&startYear=` | Multipart upload (`file` part) |
