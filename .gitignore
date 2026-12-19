@@ -1,0 +1,73 @@
+# ---------------------------------------------------------------------------
+# Secrets and local environment — never commit real values
+# ---------------------------------------------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+application-local.yml
+application-local.properties
+
+# ---------------------------------------------------------------------------
+# Personal / runtime data — contains private financial records
+# ---------------------------------------------------------------------------
+backend/data/
+*.mv.db
+*.trace.db
+*.lock.db
+*.h2.db
+
+# ---------------------------------------------------------------------------
+# Build output and generated files
+# ---------------------------------------------------------------------------
+backend/target/
+backend/src/main/resources/static/
+frontend/dist/
+frontend/node_modules/
+frontend/.vite/
+coverage/
+dist/
+
+# Android build output and machine/secret-specific configuration
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/keystore.properties
+android/app/src/main/assets/www/
+*.jks
+*.keystore
+
+# ---------------------------------------------------------------------------
+# Logs and temporary files
+# ---------------------------------------------------------------------------
+*.log
+logs/
+*.tmp
+*.bak
+*.swp
+*~
+
+# ---------------------------------------------------------------------------
+# Editors and IDEs
+# ---------------------------------------------------------------------------
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.classpath
+.project
+.settings/
+.apt_generated/
+
+# ---------------------------------------------------------------------------
+# Operating system files
+# ---------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+Desktop.ini

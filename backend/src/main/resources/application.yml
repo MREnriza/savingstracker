@@ -1,0 +1,45 @@
+# ---------------------------------------------------------------------------
+# Savings Tracker backend configuration
+#
+# Every value can be overridden with an environment variable (shown after the
+# colon). Defaults are safe for local development only — set real values in
+# your environment or deployment platform, never commit them to Git.
+# ---------------------------------------------------------------------------
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: savings-tracker
+  datasource:
+    # H2 file database stored outside version control (backend/data/ is ignored)
+    url: ${DB_URL:jdbc:h2:file:./data/savings;AUTO_SERVER=TRUE}
+    driver-class-name: org.h2.Driver
+    username: ${DB_USERNAME:sa}
+    password: ${DB_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  h2:
+    # Local-only web console; disable in any shared or public deployment
+    console:
+      enabled: ${H2_CONSOLE_ENABLED:true}
+      path: /h2-console
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+app:
+  cors:
+    # Comma-separated list of origins allowed to call /api/** from a browser
+    # (https://appassets.androidplatform.net is the APK's WebView origin)
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://127.0.0.1:5173,https://appassets.androidplatform.net}
+  sync:
+    # Shared secret required by POST /api/sync when non-empty (X-Sync-Token header)
+    token: ${SYNC_TOKEN:}
+
+logging:
+  level:
+    com.savings.tracker: INFO

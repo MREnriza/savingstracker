@@ -1,0 +1,36 @@
+# Normalise line endings: LF in the repository for all text files.
+* text=auto eol=lf
+
+# Windows scripts
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Explicit text types
+*.java text
+*.ts text
+*.tsx text
+*.css text
+*.html text
+*.json text
+*.md text
+*.xml text
+*.yml text
+*.yaml text
+*.ps1 text
+*.sh text
+*.properties text
+
+# Binary files — never diff or merge as text
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.pdf binary
+*.jar binary
+*.xlsx binary
+*.xls binary
+*.db binary
+
+# Generated lockfile noise in diffs
+package-lock.json -diff
